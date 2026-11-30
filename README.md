@@ -20,7 +20,7 @@ Worker que extrai os frames do vídeo com ffmpeg, gera o ZIP e publica o resulta
 
 ## Stack
 
-Java 21, Spring Boot 3.3, Maven, Clean Architecture (4 anéis validados com ArchUnit), Actuator + Prometheus, OpenAPI (Swagger), logs JSON com `correlationId`, JaCoCo (mínimo 80%), Spotless, SonarCloud, Trivy, Gitleaks e imagem Docker publicada no GHCR.
+Java 21, Spring Boot 3.5, Maven, Clean Architecture (4 anéis validados com ArchUnit), Actuator + Prometheus, OpenAPI (Swagger), logs JSON com `correlationId`, JaCoCo (mínimo 80%), Spotless, SonarCloud, Trivy, Gitleaks e imagem Docker publicada no GHCR.
 
 ## Estrutura
 
@@ -45,7 +45,7 @@ Ou com Docker:
 
 ```powershell
 docker build -t videonet-processor-service .
-docker run --rm -p 8080:8080 videonet-processor-service
+docker run --rm -p 127.0.0.1:8080:8080 videonet-processor-service
 ```
 
 | Endpoint | Descrição |
