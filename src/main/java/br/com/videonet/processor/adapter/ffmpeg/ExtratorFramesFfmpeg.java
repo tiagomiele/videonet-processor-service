@@ -70,7 +70,8 @@ public class ExtratorFramesFfmpeg implements ExtratorFrames {
                 "-i",
                 video.toString(),
                 "-vf",
-                "fps=" + fps,
+                // round=up: um clipe com menos de 1 s ainda gera o primeiro frame.
+                "fps=" + fps + ":round=up",
                 "-y",
                 pastaFrames.resolve("frame_%04d.png").toString())
             .redirectErrorStream(true)

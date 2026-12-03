@@ -32,6 +32,14 @@ class ExtratorFramesFfmpegTest {
   }
 
   @Test
+  void clipeComMenosDeUmSegundoGeraUmFrame() throws Exception {
+    Path video = VideosDeTeste.gerar(pasta.resolve("curto.mp4"), "0.4");
+    Path frames = Files.createDirectory(pasta.resolve("frames"));
+
+    assertThat(extrator.extrair(video, frames)).hasSize(1);
+  }
+
+  @Test
   void ordenaPeloNumeroDoFrameAcimaDe9999() {
     List<Path> frames =
         java.util.stream.Stream.of("frame_10000.png", "frame_9999.png", "frame_1001.png")
