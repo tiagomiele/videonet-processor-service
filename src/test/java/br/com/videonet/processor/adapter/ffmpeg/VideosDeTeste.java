@@ -10,6 +10,10 @@ public final class VideosDeTeste {
   private VideosDeTeste() {}
 
   public static Path gerar(Path destino, int segundos) throws IOException, InterruptedException {
+    return gerar(destino, String.valueOf(segundos));
+  }
+
+  public static Path gerar(Path destino, String segundos) throws IOException, InterruptedException {
     Process processo =
         new ProcessBuilder(
                 "ffmpeg",
