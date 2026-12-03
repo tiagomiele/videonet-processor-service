@@ -32,27 +32,55 @@ src/main/java/br/com/videonet/processor
 └── infrastructure  # configuração do Spring
 ```
 
+## Como funciona
+
+1. Consome `video.processar` (prefetch 1, `PROCESSOR_CONCORRENCIA` consumidores; o pico fica na fila).
+2. Ignora `messageId` já processado (tabela `processor.mensagens_processadas`).
+3. Publica `video.processamento.iniciado`, baixa o vídeo do bucket de vídeos e roda `ffmpeg -vf fps=1`.
+4. Gera o ZIP dos PNGs e envia para `zips/<usuario>/<video>.zip` no bucket de ZIPs.
+5. Publica `video.processamento.concluido` (com `objetoZip` e `quantidadeFrames`) junto com o registro do `messageId`, na mesma transação.
+
+| Situação | Resultado |
+|---|---|
+| Vídeo corrompido, sem frames, tempo do ffmpeg esgotado ou arquivo ausente | `video.processamento.falhou` com o motivo, sem retry |
+| MinIO, RabbitMQ ou banco fora do ar | 3 tentativas com espera crescente; depois `falhou` + comando em `video.processar.dlq` |
+| JSON inválido | `video.processar.dlq` |
+
+A pasta temporária de cada vídeo é apagada no fim, com sucesso ou erro. A métrica `videonet_processamento_seconds` (tag `resultado`) fica em `/actuator/prometheus`.
+
+## Variáveis de ambiente
+
+| Variável | Padrão |
+|---|---|
+| `DB_HOST`, `DB_PORTA`, `DB_NOME`, `DB_USUARIO`, `DB_SENHA` | `localhost`, `5432`, `videonet`, `videonet_processor`, `local-processor-pg` |
+| `RABBITMQ_HOST`, `RABBITMQ_PORTA`, `RABBITMQ_USUARIO`, `RABBITMQ_SENHA`, `RABBITMQ_VHOST` | `localhost`, `5672`, `videonet`, `local-rabbit`, `videonet` |
+| `MINIO_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` | `http://localhost:9000`, `videonet-app`, `local-minio-app` |
+| `MINIO_BUCKET_VIDEOS`, `MINIO_BUCKET_ZIPS` | `videonet-videos`, `videonet-zips` |
+| `PROCESSOR_CONCORRENCIA` | `2-4` (mínimo-máximo de consumidores) |
+| `FFMPEG_EXECUTAVEL`, `FFMPEG_TIMEOUT`, `FFMPEG_FPS` | `ffmpeg`, `10m`, `1` |
+| `PROCESSOR_PASTA_TRABALHO` | `<tmp>/videonet-processor` |
+
 ## Como executar (PowerShell)
 
-Pré-requisitos: JDK 21 e Docker Desktop.
+Pré-requisitos: JDK 21, Docker Desktop, `ffmpeg` no PATH (os testes geram um vídeo de amostra com ele) e a stack do `videonet-database-infra` no ar para rodar o serviço.
 
 ```powershell
 .\mvnw.cmd spotless:apply verify   # formata, testa e valida a cobertura
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8083"
 ```
 
 Ou com Docker:
 
 ```powershell
 docker build -t videonet-processor-service .
-docker run --rm -p 127.0.0.1:8080:8080 videonet-processor-service
+docker run --rm --network videonet -e DB_HOST=postgres -e RABBITMQ_HOST=rabbitmq -e MINIO_URL=http://minio:9000 -p 127.0.0.1:8083:8080 videonet-processor-service
 ```
 
 | Endpoint | Descrição |
 |---|---|
-| http://localhost:8080/swagger-ui.html | Documentação da API |
-| http://localhost:8080/actuator/health | Health check (liveness/readiness em `/actuator/health/*`) |
-| http://localhost:8080/actuator/prometheus | Métricas para o Prometheus |
+| http://localhost:8083/swagger-ui.html | Documentação da API |
+| http://localhost:8083/actuator/health | Health check (liveness/readiness em `/actuator/health/*`) |
+| http://localhost:8083/actuator/prometheus | Métricas para o Prometheus |
 
 ## Fluxo de branches
 
