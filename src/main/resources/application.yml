@@ -3,6 +3,35 @@ spring:
     name: videonet-processor-service
   jackson:
     default-property-inclusion: non_null
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORTA:5432}/${DB_NOME:videonet}
+    username: ${DB_USUARIO:videonet_processor}
+    password: ${DB_SENHA:local-processor-pg}
+    hikari:
+      schema: processor
+  flyway:
+    schemas: processor
+    default-schema: processor
+    create-schemas: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORTA:5672}
+    username: ${RABBITMQ_USUARIO:videonet}
+    password: ${RABBITMQ_SENHA:local-rabbit}
+    virtual-host: ${RABBITMQ_VHOST:videonet}
+    publisher-confirm-type: simple
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        # Um vídeo por vez em cada consumidor: o pico fica na fila, não na memória.
+        prefetch: 1
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2
+          max-interval: 10s
 
 server:
   port: ${SERVER_PORT:8080}
@@ -33,3 +62,23 @@ springdoc:
 
 videonet:
   environment: ${VIDEONET_ENVIRONMENT:local}
+  pasta-trabalho: ${PROCESSOR_PASTA_TRABALHO:${java.io.tmpdir}/videonet-processor}
+  ffmpeg:
+    executavel: ${FFMPEG_EXECUTAVEL:ffmpeg}
+    tempo-limite: ${FFMPEG_TIMEOUT:10m}
+    fps: ${FFMPEG_FPS:1}
+  armazenamento:
+    url: ${MINIO_URL:http://localhost:9000}
+    regiao: ${MINIO_REGIAO:us-east-1}
+    access-key: ${MINIO_ACCESS_KEY:videonet-app}
+    secret-key: ${MINIO_SECRET_KEY:local-minio-app}
+    bucket-videos: ${MINIO_BUCKET_VIDEOS:videonet-videos}
+    bucket-zips: ${MINIO_BUCKET_ZIPS:videonet-zips}
+  mensageria:
+    exchange-dlx: videonet.dlx
+    exchange-comandos: videonet.comandos
+    fila-processar: video.processar
+    exchange-eventos: videonet.eventos
+    fila-eventos: video.eventos
+    consumidores: ${PROCESSOR_CONCORRENCIA:2-4}
+    espera-confirmacao: ${RABBITMQ_ESPERA_CONFIRMACAO:5s}

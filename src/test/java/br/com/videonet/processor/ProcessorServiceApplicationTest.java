@@ -3,10 +3,9 @@ package br.com.videonet.processor;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.videonet.processor.adapter.web.CorrelationIdFilter;
+import br.com.videonet.processor.integracao.IntegracaoBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -14,9 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-@AutoConfigureObservability
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ProcessorServiceApplicationTest {
+class ProcessorServiceApplicationTest extends IntegracaoBase {
 
   @Autowired private TestRestTemplate rest;
 
