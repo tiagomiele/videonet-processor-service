@@ -32,6 +32,19 @@ class ExtratorFramesFfmpegTest {
   }
 
   @Test
+  void ordenaPeloNumeroDoFrameAcimaDe9999() {
+    List<Path> frames =
+        java.util.stream.Stream.of("frame_10000.png", "frame_9999.png", "frame_1001.png")
+            .map(Path::of)
+            .sorted(ExtratorFramesFfmpeg.ORDEM_NUMERICA)
+            .toList();
+
+    assertThat(frames)
+        .extracting(Path::toString)
+        .containsExactly("frame_1001.png", "frame_9999.png", "frame_10000.png");
+  }
+
+  @Test
   void videoCorrompidoViraFalhaDefinitivaSemOCaminhoTemporario() throws Exception {
     Path video = Files.write(pasta.resolve("corrompido.mp4"), new byte[] {1, 2, 3, 4, 5});
     Path frames = Files.createDirectory(pasta.resolve("frames"));

@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -16,6 +17,11 @@ import java.util.stream.Stream;
 public class ExtratorFramesFfmpeg implements ExtratorFrames {
 
   private static final int TAMANHO_RESUMO_ERRO = 300;
+
+  /** {@code frame_9999.png} antes de {@code frame_10000.png}. */
+  static final Comparator<Path> ORDEM_NUMERICA =
+      Comparator.comparingInt((Path f) -> f.getFileName().toString().length())
+          .thenComparing(Comparator.naturalOrder());
 
   private final String executavel;
   private final Duration tempoLimite;
@@ -78,7 +84,10 @@ public class ExtratorFramesFfmpeg implements ExtratorFrames {
 
   private static List<Path> listarFrames(Path pastaFrames) {
     try (Stream<Path> arquivos = Files.list(pastaFrames)) {
-      return arquivos.filter(f -> f.getFileName().toString().endsWith(".png")).sorted().toList();
+      return arquivos
+          .filter(f -> f.getFileName().toString().endsWith(".png"))
+          .sorted(ORDEM_NUMERICA)
+          .toList();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
