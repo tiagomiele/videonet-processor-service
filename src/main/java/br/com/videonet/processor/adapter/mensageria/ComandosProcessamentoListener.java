@@ -52,6 +52,7 @@ public class ComandosProcessamentoListener {
           Timer.builder(METRICA)
               .description("Duração do processamento de cada comando video.processar")
               .tag("resultado", resultado)
+              .publishPercentileHistogram()
               .register(metricas));
       MDC.remove(CorrelationIdFilter.MDC_KEY);
     }

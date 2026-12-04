@@ -71,7 +71,8 @@ class FluxoProcessamentoTest extends IntegracaoBase {
     assertThat(rest.getForObject("/actuator/prometheus", String.class))
         .contains(
             "videonet_processamento_seconds_count{application=\"videonet-processor-service\",resultado=\"concluido\"}")
-        .contains("resultado=\"repetida\"");
+        .contains("resultado=\"repetida\"")
+        .contains("videonet_processamento_seconds_bucket{");
   }
 
   @Test
