@@ -6,6 +6,7 @@ import br.com.videonet.processor.usecase.mensageria.ProcessarVideoPayload;
 import br.com.videonet.processor.usecase.processamento.ProcessarVideo;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.time.Duration;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Component;
 public class ComandosProcessamentoListener {
 
   static final String METRICA = "videonet.processamento";
+  private static final Duration DURACAO_MAXIMA_ESPERADA = Duration.ofMinutes(15);
 
   private static final Logger LOG = LoggerFactory.getLogger(ComandosProcessamentoListener.class);
 
@@ -53,6 +55,9 @@ public class ComandosProcessamentoListener {
               .description("Duração do processamento de cada comando video.processar")
               .tag("resultado", resultado)
               .publishPercentileHistogram()
+              // O padrão do Micrometer para no bucket de 30 s; o ffmpeg pode levar até o
+              // FFMPEG_TIMEOUT.
+              .maximumExpectedValue(DURACAO_MAXIMA_ESPERADA)
               .register(metricas));
       MDC.remove(CorrelationIdFilter.MDC_KEY);
     }
