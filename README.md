@@ -46,7 +46,7 @@ src/main/java/br/com/videonet/processor
 | MinIO, RabbitMQ ou banco fora do ar | 3 tentativas com espera crescente; depois `falhou` + comando em `video.processar.dlq` |
 | JSON inválido | `video.processar.dlq` |
 
-A pasta temporária de cada vídeo é apagada no fim, com sucesso ou erro. A métrica `videonet_processamento_seconds` (tag `resultado`) fica em `/actuator/prometheus`.
+A pasta temporária de cada vídeo é apagada no fim, com sucesso ou erro. A métrica `videonet_processamento_seconds` (tag `resultado`) fica em `/actuator/prometheus`, com histograma (`_bucket`) para calcular p50/p95 no Prometheus.
 
 ## Variáveis de ambiente
 
